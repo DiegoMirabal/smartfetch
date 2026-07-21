@@ -1,0 +1,23 @@
+{
+  "name": "smartfetch",
+  "version": "1.0.0",
+  "description": "Un wrapper avanzado y resiliente sobre la API fetch",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc",
+    "test": "jest",
+    "start:example": "npx ts-node example.ts"
+  },
+  "keywords": ["fetch", "wrapper", "api", "typescript"],
+  "author": "Diego Mirabal, Luis Chavero",
+  "license": "ISC",
+  "type": "commonjs",
+  "devDependencies": {
+    "@types/jest": "^30.0.0",
+    "@types/node": "^26.1.1",
+    "jest": "^30.4.2",
+    "ts-jest": "^29.4.11",
+    "typescript": "^7.0.2"
+  }
+}
