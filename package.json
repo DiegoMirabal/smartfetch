@@ -7,17 +7,23 @@
   "scripts": {
     "build": "tsc",
     "test": "jest",
-    "start:example": "npx ts-node example.ts"
+    "start:example": "npx tsx example.ts"
   },
-  "keywords": ["fetch", "wrapper", "api", "typescript"],
+  "keywords": [
+    "fetch",
+    "wrapper",
+    "api",
+    "typescript"
+  ],
   "author": "Diego Mirabal, Luis Chavero",
   "license": "ISC",
   "type": "commonjs",
   "devDependencies": {
+    "@swc/core": "^1.15.46",
+    "@swc/jest": "^0.2.39",
     "@types/jest": "^30.0.0",
     "@types/node": "^26.1.1",
     "jest": "^30.4.2",
-    "ts-jest": "^29.4.11",
     "typescript": "^7.0.2"
   }
 }
