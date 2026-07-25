@@ -1,12 +1,69 @@
- //Opciones de configuración generales para la instancia de SmartFetch.
- export interface SmartFetchConfig {
-    baseURL?: string;
-    timeout?: number;
-    retries?: number;
-    headers?: HeadersInit;
+/**
+ * Opciones de configuración generales para la instancia de SmartFetch.
+ */
+export interface SmartFetchConfig {
+  /** URL base para todas las peticiones */
+  baseURL?: string;
+  /** Tiempo máximo de espera en milisegundos antes de cancelar la petición */
+  timeout?: number;
+  /** Número de reintentos automáticos en caso de error 5xx o de red */
+  retries?: number;
+  /** Cabeceras por defecto para todas las peticiones */
+  headers?: HeadersInit;
 }
 
- //Clase principal que actúa como wrapper avanzado de fetch.
+/**
+ * PATRÓN DE DISEÑO: Builder (Creacional)
+ * Permite construir de forma fluida y paso a paso la configuración de SmartFetch.
+ */
+export class SmartFetchBuilder {
+  private config: SmartFetchConfig = {};
+
+  /**
+   * Configura la URL base para todas las peticiones.
+   */
+  public setBaseURL(baseURL: string): this {
+    this.config.baseURL = baseURL;
+    return this;
+  }
+
+  /**
+   * Configura el tiempo máximo de espera en milisegundos.
+   */
+  public setTimeout(timeout: number): this {
+    this.config.timeout = timeout;
+    return this;
+  }
+
+  /**
+   * Configura la cantidad de reintentos automáticos.
+   */
+  public setRetries(retries: number): this {
+    this.config.retries = retries;
+    return this;
+  }
+
+  /**
+   * Configura las cabeceras por defecto.
+   */
+  public setHeaders(headers: HeadersInit): this {
+    this.config.headers = headers;
+    return this;
+  }
+
+  /**
+   * Construye y retorna la instancia final de SmartFetch.
+   */
+  public build(): SmartFetch {
+    return new SmartFetch(this.config);
+  }
+}
+
+/**
+ * PATRÓN DE DISEÑO: Wrapper / Decorator (Estructural)
+ * Envuelve la API nativa fetch de JavaScript agregando capacidades avanzadas
+ * de resiliencia (timeout y reintentos automáticos).
+ */
 export class SmartFetch {
   private config: SmartFetchConfig;
 
@@ -24,9 +81,6 @@ export class SmartFetch {
 
   /**
    * Método principal que encapsula la lógica de fetch, timeouts y reintentos.
-   * @param {string} endpoint - Ruta o URL a consultar.
-   * @param {RequestInit} options - Opciones nativas de fetch.
-   * @returns {Promise<T>} Promesa con la respuesta de la petición.
    */
   private async request<T>(endpoint: string, options: RequestInit = {}): Promise<T> {
     const url = this.config.baseURL ? `${this.config.baseURL}${endpoint}` : endpoint;
@@ -34,7 +88,6 @@ export class SmartFetch {
     let attempts = 0;
 
     while (attempts <= maxRetries) {
-      // Configuramos el Timeout usando AbortController
       const controller = new AbortController();
       const timeoutId = setTimeout(() => controller.abort(), this.config.timeout);
 
@@ -50,12 +103,10 @@ export class SmartFetch {
 
         clearTimeout(timeoutId);
 
-        // Si no es exitoso, verificamos si es error 5xx para forzar el reintento
         if (!response.ok) {
           if (response.status >= 500 && response.status < 600) {
             throw new Error(`ServerError: ${response.status}`);
           }
-          // Errores 4xx (cliente) no se reintentan, se lanzan directo
           throw new Error(`HTTPError: ${response.status}`);
         }
 
@@ -64,22 +115,18 @@ export class SmartFetch {
       } catch (error: any) {
         clearTimeout(timeoutId);
 
-        // Validamos el tipo de error
         const isAbortError = error?.name === 'AbortError';
         const isNetworkError = error?.name === 'TypeError' || error?.message?.includes('fetch');
         const isServerError = error?.message?.startsWith('ServerError');
 
-        // Lanzar error controlado si se excedió el tiempo
         if (isAbortError) {
           throw new Error('TimeoutError: La petición fue cancelada por exceder el tiempo máximo de espera.');
         }
 
-        // Si alcanzamos el máximo de intentos, o si el error NO es de red ni de servidor, lanzamos el error
         if (attempts >= maxRetries || (!isNetworkError && !isServerError)) {
           throw error;
         }
 
-        // Incrementamos el contador para el próximo reintento
         attempts++;
       }
     }
@@ -87,15 +134,15 @@ export class SmartFetch {
     throw new Error('Error inesperado en SmartFetch');
   }
 
-// MÉTODOS HTTP 
- 
-  // petición GET.
-    public get<T>(endpoint: string): Promise<T> {
+  // ==========================================
+  // MÉTODOS HTTP EXPUESTOS
+  // ==========================================
+
+  public get<T>(endpoint: string): Promise<T> {
     return this.request<T>(endpoint, { method: 'GET' });
   }
 
-  // petición POST.
-    public post<T>(endpoint: string, body: any): Promise<T> {
+  public post<T>(endpoint: string, body: any): Promise<T> {
     return this.request<T>(endpoint, {
       method: 'POST',
       body: JSON.stringify(body),
@@ -103,7 +150,6 @@ export class SmartFetch {
     });
   }
 
-  // petición PUT.
   public put<T>(endpoint: string, body: any): Promise<T> {
     return this.request<T>(endpoint, {
       method: 'PUT',
@@ -112,7 +158,6 @@ export class SmartFetch {
     });
   }
 
-  // petición PATCH.
   public patch<T>(endpoint: string, body: any): Promise<T> {
     return this.request<T>(endpoint, {
       method: 'PATCH',
@@ -121,8 +166,7 @@ export class SmartFetch {
     });
   }
 
-  //Realiza una petición DELETE.
-   public delete<T>(endpoint: string): Promise<T> {
+  public delete<T>(endpoint: string): Promise<T> {
     return this.request<T>(endpoint, { method: 'DELETE' });
   }
 }

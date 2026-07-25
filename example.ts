@@ -1,16 +1,14 @@
-import { SmartFetch } from './src/index';
+import { SmartFetchBuilder, SmartFetch } from './src/index';
 
-// 1. Instanciamos nuestra librería con algo de configuración
-const api = new SmartFetch({
-  baseURL: 'https://jsonplaceholder.typicode.com',
-  timeout: 5000, // 5 segundos
-  retries: 2,    // 2 reintentos si falla la red o el servidor
-});
+// Instanciación usando el Patrón Builder
+const api = new SmartFetchBuilder()
+  .setBaseURL('https://jsonplaceholder.typicode.com')
+  .setTimeout(5000)
+  .setRetries(2)
+  .build();
 
-
-// EJEMPLO 1: Usando async/await
 async function obtenerUsuario() {
-  console.log('Obteniendo usuario con async/await...');
+  console.log('Obteniendo usuario con async/await y el cliente creado con Builder...');
   try {
     const user = await api.get<{ id: number; name: string; email: string }>('/users/1');
     console.log('✅ Usuario obtenido exitosamente:', user.name);
@@ -19,14 +17,11 @@ async function obtenerUsuario() {
   }
 }
 
-// ==========================================
-// EJEMPLO 2: Usando Promesas (.then / .catch)
-// ==========================================
 function crearPost() {
   console.log('\nCreando un nuevo post con promesas tradicionales...');
   const nuevoPost = {
     title: 'Mi proyecto SmartFetch',
-    body: 'Probando mi nueva librería',
+    body: 'Probando el patrón Builder',
     userId: 1,
   };
 
@@ -39,5 +34,4 @@ function crearPost() {
     });
 }
 
-// Ejecutamos las funciones
 obtenerUsuario().then(() => crearPost());
